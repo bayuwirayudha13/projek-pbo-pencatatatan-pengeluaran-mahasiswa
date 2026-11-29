@@ -24,6 +24,7 @@ public class SampahPanel extends UITheme.RoundedPanel {
     private UITheme.ModernButton tombolHapus;
     private UITheme.ModernButton tombolKosongkan;
     private UITheme.ModernButton tombolPilih;
+    private UITheme.ModernButton tombolPilihSemua;
     private boolean modePilih = false;
     private TableColumn kolomCheckbox;
 
@@ -83,10 +84,26 @@ public class SampahPanel extends UITheme.RoundedPanel {
                 UITheme.PRIMARY,
                 UITheme.ModernButton.OUTLINE);
 
-        tombolPilih.addActionListener(e -> ubahModePilih());
+        tombolPilihSemua = new UITheme.ModernButton(
+                "Pilih Semua",
+                UITheme.PRIMARY,
+                UITheme.ModernButton.OUTLINE);
+        tombolPilihSemua.setVisible(false);
+        tombolPilihSemua.addActionListener(e -> pilihSemua());
 
-        tombolPulihkan.addActionListener(e -> pulihkan());
-        tombolHapus.addActionListener(e -> hapusPermanen());
+        tombolPilih.addActionListener(e -> ubahModePilih());
+        tombolPulihkan.addActionListener(e -> {
+            if (modePilih)
+                prosesPilihan(true);
+            else
+                pulihkan();
+        });
+        tombolHapus.addActionListener(e -> {
+            if (modePilih)
+                prosesPilihan(false);
+            else
+                hapusPermanen();
+        });
         tombolKosongkan.addActionListener(e -> kosongkan());
 
         JPanel panelAksi = new JPanel(
@@ -97,6 +114,7 @@ public class SampahPanel extends UITheme.RoundedPanel {
         panelAksi.add(tombolHapus);
         panelAksi.add(tombolKosongkan);
         panelAksi.add(tombolPilih);
+        panelAksi.add(tombolPilihSemua);
 
         JPanel panelAtas = new JPanel(new BorderLayout(0, 16));
         panelAtas.setOpaque(false);
@@ -267,22 +285,54 @@ public class SampahPanel extends UITheme.RoundedPanel {
     private void ubahModePilih() {
         modePilih = !modePilih;
         tombolPilih.setText(modePilih ? "Batal" : "Pilih");
+        tombolPilihSemua.setVisible(modePilih);
+        tombolHapus.setVisible(modePilih);
 
         if (modePilih) {
             kolomCheckbox.setMinWidth(45);
             kolomCheckbox.setMaxWidth(65);
             kolomCheckbox.setPreferredWidth(55);
             kolomCheckbox.setWidth(55);
+            tombolPilihSemua.setText("Pilih Semua");
         } else {
+            if (tabel.isEditing()) {
+                tabel.getCellEditor().stopCellEditing();
+            }
             for (int i = 0; i < model.getRowCount(); i++) {
                 model.setValueAt(false, i, 0);
             }
 
+            tombolPilihSemua.setText("Pilih Semua");
             sembunyikanKolomCheckbox();
         }
 
         tabel.getTableHeader().repaint();
         tabel.repaint();
+
+        revalidate();
+        repaint();
+    }
+
+    private void pilihSemua() {
+        if (tabel.isEditing()) {
+            tabel.getCellEditor().stopCellEditing();
+        }
+
+        boolean semuaSudahDipilih = model.getRowCount() > 0;
+        for (int i = 0; i < model.getRowCount(); i++) {
+            if (!Boolean.TRUE.equals(model.getValueAt(i, 0))) {
+                semuaSudahDipilih = false;
+                break;
+            }
+        }
+
+        boolean pilih = !semuaSudahDipilih;
+        for (int i = 0; i < model.getRowCount(); i++) {
+            model.setValueAt(pilih, i, 0);
+        }
+
+        tombolPilihSemua.setText(
+                pilih ? "Batal Pilih Semua" : "Pilih Semua");
     }
 
     private void sembunyikanKolomCheckbox() {
@@ -322,6 +372,10 @@ public class SampahPanel extends UITheme.RoundedPanel {
     }
 
     private void prosesPilihan(boolean pulihkan) {
+        if (tabel.isEditing()) {
+            tabel.getCellEditor().stopCellEditing();
+        }
+
         List<String> ids = ambilIdTerpilih();
 
         if (ids.isEmpty()) {

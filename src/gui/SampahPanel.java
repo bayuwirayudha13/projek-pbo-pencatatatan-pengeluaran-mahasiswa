@@ -23,6 +23,9 @@ public class SampahPanel extends UITheme.RoundedPanel {
     private UITheme.ModernButton tombolPulihkan;
     private UITheme.ModernButton tombolHapus;
     private UITheme.ModernButton tombolKosongkan;
+    private UITheme.ModernButton tombolPilih;
+    private boolean modePilih = false;
+    private TableColumn kolomCheckbox;
 
     private List<Transaksi> tampil = new ArrayList<>();
 
@@ -37,21 +40,18 @@ public class SampahPanel extends UITheme.RoundedPanel {
         // ================= HEADER =================
 
         JLabel judul = UITheme.label(
-            "Sampah",
-            UITheme.font(Font.BOLD, 18),
-            UITheme.TEXT
-        );
+                "Sampah",
+                UITheme.font(Font.BOLD, 18),
+                UITheme.TEXT);
 
         JLabel deskripsi = UITheme.label(
-            "Transaksi yang telah kamu hapus",
-            UITheme.font(Font.PLAIN, 12),
-            UITheme.TEXT_MUTED
-        );
+                "Transaksi yang telah kamu hapus",
+                UITheme.font(Font.PLAIN, 12),
+                UITheme.TEXT_MUTED);
 
         JPanel panelJudul = new JPanel();
         panelJudul.setLayout(new BoxLayout(
-            panelJudul, BoxLayout.Y_AXIS
-        ));
+                panelJudul, BoxLayout.Y_AXIS));
         panelJudul.setOpaque(false);
 
         judul.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -64,35 +64,39 @@ public class SampahPanel extends UITheme.RoundedPanel {
         // ================= TOMBOL AKSI =================
 
         tombolPulihkan = new UITheme.ModernButton(
-            "Pulihkan",
-            UITheme.PRIMARY,
-            UITheme.ModernButton.FILLED
-        );
+                "Pulihkan",
+                UITheme.PRIMARY,
+                UITheme.ModernButton.FILLED);
 
         tombolHapus = new UITheme.ModernButton(
-            "Hapus Permanen",
-            UITheme.DANGER_DARK,
-            UITheme.ModernButton.OUTLINE
-        );
+                "Hapus Permanen",
+                UITheme.DANGER_DARK,
+                UITheme.ModernButton.OUTLINE);
 
         tombolKosongkan = new UITheme.ModernButton(
-            "Kosongkan Sampah",
-            UITheme.DANGER_DARK,
-            UITheme.ModernButton.SOFT
-        );
+                "Kosongkan Sampah",
+                UITheme.DANGER_DARK,
+                UITheme.ModernButton.SOFT);
+
+        tombolPilih = new UITheme.ModernButton(
+                "Pilih",
+                UITheme.PRIMARY,
+                UITheme.ModernButton.OUTLINE);
+
+        tombolPilih.addActionListener(e -> ubahModePilih());
 
         tombolPulihkan.addActionListener(e -> pulihkan());
         tombolHapus.addActionListener(e -> hapusPermanen());
         tombolKosongkan.addActionListener(e -> kosongkan());
 
         JPanel panelAksi = new JPanel(
-            new FlowLayout(FlowLayout.RIGHT, 8, 0)
-        );
+                new FlowLayout(FlowLayout.RIGHT, 8, 0));
         panelAksi.setOpaque(false);
 
         panelAksi.add(tombolPulihkan);
         panelAksi.add(tombolHapus);
         panelAksi.add(tombolKosongkan);
+        panelAksi.add(tombolPilih);
 
         JPanel panelAtas = new JPanel(new BorderLayout(0, 16));
         panelAtas.setOpaque(false);
@@ -102,18 +106,25 @@ public class SampahPanel extends UITheme.RoundedPanel {
         // ================= TABEL =================
 
         String[] kolom = {
-            "ID", "Tanggal", "Jenis",
-            "Kategori", "Nominal", "Catatan"
+                "Pilih", "ID", "Tanggal", "Jenis",
+                "Kategori", "Nominal", "Catatan"
         };
 
         model = new DefaultTableModel(kolom, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false;
+                return column == 0;
+            }
+
+            @Override
+            public Class<?> getColumnClass(int column) {
+                return column == 0 ? Boolean.class : String.class;
             }
         };
 
         tabel = new JTable(model);
+        kolomCheckbox = tabel.getColumnModel().getColumn(0);
+        sembunyikanKolomCheckbox();
         tabel.setRowHeight(48);
         tabel.setFont(UITheme.font(Font.PLAIN, 13));
         tabel.setForeground(UITheme.TEXT);
@@ -126,8 +137,7 @@ public class SampahPanel extends UITheme.RoundedPanel {
         tabel.setIntercellSpacing(new Dimension(0, 1));
         tabel.setFillsViewportHeight(true);
         tabel.setSelectionMode(
-            ListSelectionModel.SINGLE_SELECTION
-        );
+                ListSelectionModel.SINGLE_SELECTION);
 
         // Header tabel
         JTableHeader header = tabel.getTableHeader();
@@ -141,47 +151,41 @@ public class SampahPanel extends UITheme.RoundedPanel {
         TeksRenderer rendererTeks = new TeksRenderer();
         JenisRenderer rendererJenis = new JenisRenderer();
 
-        for (int i = 0; i < tabel.getColumnCount(); i++) {
+        for (int i = 1; i < tabel.getColumnCount(); i++) {
             tabel.getColumnModel().getColumn(i).setCellRenderer(
-                i == 2 ? rendererJenis : rendererTeks
-            );
+                    i == 3 ? rendererJenis : rendererTeks);
         }
 
         // Lebar kolom
-        int[] lebar = {80, 110, 140, 140, 150, 260};
+        int[] lebar = { 80, 110, 140, 140, 150, 260 };
 
         for (int i = 0; i < lebar.length; i++) {
             tabel.getColumnModel().getColumn(i)
-                .setPreferredWidth(lebar[i]);
+                    .setPreferredWidth(lebar[i]);
         }
 
         JScrollPane scrollPane = new JScrollPane(tabel);
         UITheme.styleScrollPane(scrollPane);
 
         scrollPane.setBorder(BorderFactory.createMatteBorder(
-            1, 0, 1, 0, UITheme.BORDER
-        ));
+                1, 0, 1, 0, UITheme.BORDER));
 
         // ================= TAMPILAN KOSONG =================
 
         labelKosong = UITheme.label(
-            "Belum ada transaksi di Sampah",
-            UITheme.font(Font.PLAIN, 14),
-            UITheme.TEXT_MUTED
-        );
+                "Belum ada transaksi di Sampah",
+                UITheme.font(Font.PLAIN, 14),
+                UITheme.TEXT_MUTED);
 
         labelKosong.setIcon(new UITheme.VectorIcon(
-            UITheme.IconType.HISTORY,
-            44,
-            new Color(203, 213, 225)
-        ));
+                UITheme.IconType.HISTORY,
+                44,
+                new Color(203, 213, 225)));
 
         labelKosong.setHorizontalTextPosition(
-            SwingConstants.CENTER
-        );
+                SwingConstants.CENTER);
         labelKosong.setVerticalTextPosition(
-            SwingConstants.BOTTOM
-        );
+                SwingConstants.BOTTOM);
         labelKosong.setIconTextGap(14);
 
         JPanel panelKosong = new JPanel(new GridBagLayout());
@@ -198,10 +202,9 @@ public class SampahPanel extends UITheme.RoundedPanel {
         // ================= FOOTER =================
 
         labelJumlah = UITheme.label(
-            "0 transaksi di Sampah",
-            UITheme.font(Font.PLAIN, 12),
-            UITheme.TEXT_MUTED
-        );
+                "0 transaksi di Sampah",
+                UITheme.font(Font.PLAIN, 12),
+                UITheme.TEXT_MUTED);
 
         // ================= SUSUN PANEL =================
 
@@ -223,18 +226,17 @@ public class SampahPanel extends UITheme.RoundedPanel {
             String tipe = transaksi.getTipeTransaksi();
 
             String tanda = "Pemasukan".equalsIgnoreCase(tipe)
-                ? "+ "
-                : "- ";
+                    ? "+ "
+                    : "- ";
 
             Object[] baris = {
-                transaksi.getId(),
-                transaksi.getTanggal(),
-                tipe,
-                transaksi.getKategori(),
-                tanda + UITheme.formatRupiah(
-                    transaksi.getNominal()
-                ),
-                transaksi.getCatatan()
+                    false,
+                    transaksi.getId(),
+                    transaksi.getTanggal(),
+                    tipe,
+                    transaksi.getKategori(),
+                    tanda + UITheme.formatRupiah(transaksi.getNominal()),
+                    transaksi.getCatatan()
             };
 
             model.addRow(baris);
@@ -243,8 +245,7 @@ public class SampahPanel extends UITheme.RoundedPanel {
         int total = tampil.size();
 
         labelJumlah.setText(
-            "Menampilkan " + total + " transaksi di Sampah"
-        );
+                "Menampilkan " + total + " transaksi di Sampah");
 
         boolean adaData = total > 0;
 
@@ -252,8 +253,7 @@ public class SampahPanel extends UITheme.RoundedPanel {
         tombolHapus.setEnabled(adaData);
         tombolKosongkan.setEnabled(adaData);
 
-        CardLayout layout = (CardLayout)
-            ((JPanel) getComponent(1)).getLayout();
+        CardLayout layout = (CardLayout) ((JPanel) getComponent(1)).getLayout();
 
         JPanel konten = (JPanel) getComponent(1);
 
@@ -264,6 +264,34 @@ public class SampahPanel extends UITheme.RoundedPanel {
         }
     }
 
+    private void ubahModePilih() {
+        modePilih = !modePilih;
+        tombolPilih.setText(modePilih ? "Batal" : "Pilih");
+
+        if (modePilih) {
+            kolomCheckbox.setMinWidth(45);
+            kolomCheckbox.setMaxWidth(65);
+            kolomCheckbox.setPreferredWidth(55);
+            kolomCheckbox.setWidth(55);
+        } else {
+            for (int i = 0; i < model.getRowCount(); i++) {
+                model.setValueAt(false, i, 0);
+            }
+
+            sembunyikanKolomCheckbox();
+        }
+
+        tabel.getTableHeader().repaint();
+        tabel.repaint();
+    }
+
+    private void sembunyikanKolomCheckbox() {
+        kolomCheckbox.setMinWidth(0);
+        kolomCheckbox.setMaxWidth(0);
+        kolomCheckbox.setPreferredWidth(0);
+        kolomCheckbox.setWidth(0);
+    }
+
     // ================= AMBIL ID =================
 
     private String getIdTerpilih() {
@@ -271,15 +299,66 @@ public class SampahPanel extends UITheme.RoundedPanel {
 
         if (baris < 0) {
             JOptionPane.showMessageDialog(
-                this,
-                "Pilih transaksi terlebih dahulu.",
-                "Belum Ada yang Dipilih",
-                JOptionPane.INFORMATION_MESSAGE
-            );
+                    this,
+                    "Pilih transaksi terlebih dahulu.",
+                    "Belum Ada yang Dipilih",
+                    JOptionPane.INFORMATION_MESSAGE);
             return null;
         }
 
         return tampil.get(baris).getId();
+    }
+
+    private List<String> ambilIdTerpilih() {
+        List<String> ids = new ArrayList<>();
+
+        for (int baris = 0; baris < model.getRowCount(); baris++) {
+            if (Boolean.TRUE.equals(model.getValueAt(baris, 0))) {
+                ids.add(String.valueOf(model.getValueAt(baris, 1)));
+            }
+        }
+
+        return ids;
+    }
+
+    private void prosesPilihan(boolean pulihkan) {
+        List<String> ids = ambilIdTerpilih();
+
+        if (ids.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this, "Pilih minimal satu transaksi terlebih dahulu.");
+            return;
+        }
+
+        String aksi = pulihkan ? "memulihkan" : "menghapus permanen";
+        int jawab = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin " + aksi + " " + ids.size() + " transaksi terpilih?",
+                "Konfirmasi",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+
+        if (jawab != JOptionPane.YES_OPTION)
+            return;
+
+        try {
+            for (String id : ids) {
+                if (pulihkan) {
+                    manajer.pulihkanTransaksi(id);
+                } else {
+                    manajer.hapusPermanen(id);
+                }
+            }
+
+            manajer.simpanKeFile();
+            refreshTable();
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal memproses transaksi: " + ex.getMessage(),
+                    "Kesalahan",
+                    JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     // ================= PULIHKAN =================
@@ -287,17 +366,18 @@ public class SampahPanel extends UITheme.RoundedPanel {
     private void pulihkan() {
         String id = getIdTerpilih();
 
-        if (id == null) return;
+        if (id == null)
+            return;
 
         int jawab = JOptionPane.showConfirmDialog(
-            this,
-            "Pulihkan transaksi yang dipilih?",
-            "Pulihkan Transaksi",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.QUESTION_MESSAGE
-        );
+                this,
+                "Pulihkan transaksi yang dipilih?",
+                "Pulihkan Transaksi",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE);
 
-        if (jawab != JOptionPane.YES_OPTION) return;
+        if (jawab != JOptionPane.YES_OPTION)
+            return;
 
         try {
             manajer.pulihkanTransaksi(id);
@@ -306,19 +386,17 @@ public class SampahPanel extends UITheme.RoundedPanel {
             refreshTable();
 
             JOptionPane.showMessageDialog(
-                this,
-                "Transaksi berhasil dipulihkan.",
-                "Berhasil",
-                JOptionPane.INFORMATION_MESSAGE
-            );
+                    this,
+                    "Transaksi berhasil dipulihkan.",
+                    "Berhasil",
+                    JOptionPane.INFORMATION_MESSAGE);
 
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(
-                this,
-                "Gagal memulihkan transaksi: " + ex.getMessage(),
-                "Kesalahan",
-                JOptionPane.ERROR_MESSAGE
-            );
+                    this,
+                    "Gagal memulihkan transaksi: " + ex.getMessage(),
+                    "Kesalahan",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -327,17 +405,18 @@ public class SampahPanel extends UITheme.RoundedPanel {
     private void hapusPermanen() {
         String id = getIdTerpilih();
 
-        if (id == null) return;
+        if (id == null)
+            return;
 
         int jawab = JOptionPane.showConfirmDialog(
-            this,
-            "Transaksi akan dihapus permanen dan tidak bisa dipulihkan. Lanjutkan?",
-            "Hapus Permanen",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.WARNING_MESSAGE
-        );
+                this,
+                "Transaksi akan dihapus permanen dan tidak bisa dipulihkan. Lanjutkan?",
+                "Hapus Permanen",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
 
-        if (jawab != JOptionPane.YES_OPTION) return;
+        if (jawab != JOptionPane.YES_OPTION)
+            return;
 
         try {
             manajer.hapusPermanen(id);
@@ -346,19 +425,17 @@ public class SampahPanel extends UITheme.RoundedPanel {
             refreshTable();
 
             JOptionPane.showMessageDialog(
-                this,
-                "Transaksi berhasil dihapus permanen.",
-                "Berhasil",
-                JOptionPane.INFORMATION_MESSAGE
-            );
+                    this,
+                    "Transaksi berhasil dihapus permanen.",
+                    "Berhasil",
+                    JOptionPane.INFORMATION_MESSAGE);
 
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(
-                this,
-                "Gagal menghapus transaksi: " + ex.getMessage(),
-                "Kesalahan",
-                JOptionPane.ERROR_MESSAGE
-            );
+                    this,
+                    "Gagal menghapus transaksi: " + ex.getMessage(),
+                    "Kesalahan",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -366,14 +443,14 @@ public class SampahPanel extends UITheme.RoundedPanel {
 
     private void kosongkan() {
         int jawab = JOptionPane.showConfirmDialog(
-            this,
-            "Hapus seluruh transaksi di Sampah secara permanen?",
-            "Kosongkan Sampah",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.WARNING_MESSAGE
-        );
+                this,
+                "Hapus seluruh transaksi di Sampah secara permanen?",
+                "Kosongkan Sampah",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
 
-        if (jawab != JOptionPane.YES_OPTION) return;
+        if (jawab != JOptionPane.YES_OPTION)
+            return;
 
         try {
             manajer.kosongkanSampah();
@@ -382,19 +459,17 @@ public class SampahPanel extends UITheme.RoundedPanel {
             refreshTable();
 
             JOptionPane.showMessageDialog(
-                this,
-                "Sampah berhasil dikosongkan.",
-                "Berhasil",
-                JOptionPane.INFORMATION_MESSAGE
-            );
+                    this,
+                    "Sampah berhasil dikosongkan.",
+                    "Berhasil",
+                    JOptionPane.INFORMATION_MESSAGE);
 
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(
-                this,
-                "Gagal mengosongkan Sampah: " + ex.getMessage(),
-                "Kesalahan",
-                JOptionPane.ERROR_MESSAGE
-            );
+                    this,
+                    "Gagal mengosongkan Sampah: " + ex.getMessage(),
+                    "Kesalahan",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -406,8 +481,8 @@ public class SampahPanel extends UITheme.RoundedPanel {
         }
 
         return baris % 2 == 0
-            ? Color.WHITE
-            : UITheme.TABLE_ZEBRA;
+                ? Color.WHITE
+                : UITheme.TABLE_ZEBRA;
     }
 
     // ================= HEADER RENDERER =================
@@ -420,16 +495,14 @@ public class SampahPanel extends UITheme.RoundedPanel {
 
         @Override
         public Component getTableCellRendererComponent(
-            JTable table,
-            Object value,
-            boolean isSelected,
-            boolean hasFocus,
-            int row,
-            int column
-        ) {
+                JTable table,
+                Object value,
+                boolean isSelected,
+                boolean hasFocus,
+                int row,
+                int column) {
             super.getTableCellRendererComponent(
-                table, value, false, false, row, column
-            );
+                    table, value, false, false, row, column);
 
             setBackground(UITheme.TABLE_HEAD);
             setForeground(UITheme.TEXT);
@@ -447,16 +520,14 @@ public class SampahPanel extends UITheme.RoundedPanel {
 
         @Override
         public Component getTableCellRendererComponent(
-            JTable table,
-            Object value,
-            boolean isSelected,
-            boolean hasFocus,
-            int row,
-            int column
-        ) {
+                JTable table,
+                Object value,
+                boolean isSelected,
+                boolean hasFocus,
+                int row,
+                int column) {
             super.getTableCellRendererComponent(
-                table, value, isSelected, false, row, column
-            );
+                    table, value, isSelected, false, row, column);
 
             setBackground(warnaBaris(isSelected, row));
             setBorder(new EmptyBorder(0, 14, 0, 14));
@@ -488,14 +559,12 @@ public class SampahPanel extends UITheme.RoundedPanel {
 
     private class JenisRenderer implements TableCellRenderer {
 
-        private final JPanel panel =
-            new JPanel(new GridBagLayout());
+        private final JPanel panel = new JPanel(new GridBagLayout());
 
         private final UITheme.Badge badge = new UITheme.Badge(
-            "",
-            UITheme.TEXT,
-            UITheme.BORDER
-        );
+                "",
+                UITheme.TEXT,
+                UITheme.BORDER);
 
         JenisRenderer() {
             panel.setOpaque(true);
@@ -510,34 +579,30 @@ public class SampahPanel extends UITheme.RoundedPanel {
 
         @Override
         public Component getTableCellRendererComponent(
-            JTable table,
-            Object value,
-            boolean isSelected,
-            boolean hasFocus,
-            int row,
-            int column
-        ) {
+                JTable table,
+                Object value,
+                boolean isSelected,
+                boolean hasFocus,
+                int row,
+                int column) {
             String jenis = value == null ? "" : value.toString();
 
             badge.setText(jenis);
 
             if ("Pemasukan".equalsIgnoreCase(jenis)) {
                 badge.setWarna(
-                    UITheme.SUCCESS_DARK,
-                    UITheme.SUCCESS_SOFT
-                );
+                        UITheme.SUCCESS_DARK,
+                        UITheme.SUCCESS_SOFT);
 
             } else if ("Pengeluaran".equalsIgnoreCase(jenis)) {
                 badge.setWarna(
-                    UITheme.DANGER_DARK,
-                    UITheme.DANGER_SOFT
-                );
+                        UITheme.DANGER_DARK,
+                        UITheme.DANGER_SOFT);
 
             } else {
                 badge.setWarna(
-                    UITheme.TEXT_MUTED,
-                    UITheme.BORDER
-                );
+                        UITheme.TEXT_MUTED,
+                        UITheme.BORDER);
             }
 
             panel.setBackground(warnaBaris(isSelected, row));

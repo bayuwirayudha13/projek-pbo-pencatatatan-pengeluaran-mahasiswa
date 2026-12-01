@@ -26,7 +26,26 @@ public class ManajerMySaku implements PenyimpananData {
 
     // ================= LOKASI FILE =================
 
-    private static final Path DATA_DIRECTORY = Paths.get("data");
+    private static final Path DATA_DIRECTORY =
+        temukanDirektoriData();
+
+private static Path temukanDirektoriData() {
+    Path workingDirectory =
+            Paths.get("").toAbsolutePath().normalize();
+
+    Path dataDariSrc = workingDirectory.resolve("src/data");
+    if (Files.exists(dataDariSrc)) {
+        return dataDariSrc;
+    }
+
+    Path dataDariWorkingDirectory =
+            workingDirectory.resolve("data");
+    if (Files.exists(dataDariWorkingDirectory)) {
+        return dataDariWorkingDirectory;
+    }
+
+    return dataDariSrc;
+}
 
     private static final Path TRANSACTIONS_FILE =
             DATA_DIRECTORY.resolve("transaksi.csv");

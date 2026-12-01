@@ -19,12 +19,20 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.BufferedWriter;
+import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -53,6 +61,8 @@ public class TabelTransaksiPanel extends UITheme.RoundedPanel {
     private JTable tabelTransaksi;
     private DefaultTableModel modelTabel;
     private SearchField inputPencarian;
+    private JComboBox<String> filterPeriode;
+    private JSpinner filterTanggal;
 
     private CardLayout layoutKonten;
     private JPanel panelKonten;
@@ -153,6 +163,72 @@ public class TabelTransaksiPanel extends UITheme.RoundedPanel {
         panelPencarian.add(inputPencarian, BorderLayout.CENTER);
         panelPencarian.add(panelTombol, BorderLayout.EAST);
 
+        // ---------- Filter periode dan ekspor ----------
+        filterPeriode = new JComboBox<>(new String[] {
+            "Semua", "Hari", "Minggu", "Bulan", "Tahun"
+        });
+        filterPeriode.setFont(UITheme.font(Font.PLAIN, 12));
+
+        filterTanggal = new JSpinner(new SpinnerDateModel(
+            new Date(), null, null, Calendar.DAY_OF_MONTH
+        ));
+        filterTanggal.setEditor(new JSpinner.DateEditor(
+            filterTanggal, "dd-MM-yyyy"
+        ));
+        filterTanggal.setPreferredSize(new Dimension(120, 36));
+        filterTanggal.setEnabled(false);
+        filterTanggal.setToolTipText(
+            "Tanggal acuan; minggu dihitung dari Senin sampai Minggu"
+        );
+
+        UITheme.ModernButton tombolFilter = new UITheme.ModernButton(
+            "Filter",
+            UITheme.PRIMARY,
+            UITheme.ModernButton.FILLED
+        );
+
+        UITheme.ModernButton tombolResetFilter = new UITheme.ModernButton(
+            "Reset Filter",
+            UITheme.TEXT_MUTED,
+            UITheme.ModernButton.OUTLINE
+        );
+
+        UITheme.ModernButton tombolEkspor = new UITheme.ModernButton(
+            "Ekspor CSV",
+            UITheme.SUCCESS_DARK,
+            UITheme.ModernButton.OUTLINE
+        );
+
+        JPanel panelFilter = new JPanel(new FlowLayout(
+            FlowLayout.LEFT, 8, 0
+        ));
+        panelFilter.setOpaque(false);
+        panelFilter.add(UITheme.label(
+            "Periode:", UITheme.font(Font.PLAIN, 12), UITheme.TEXT
+        ));
+        panelFilter.add(filterPeriode);
+        panelFilter.add(UITheme.label(
+            "Tanggal acuan:", UITheme.font(Font.PLAIN, 12), UITheme.TEXT
+        ));
+        panelFilter.add(filterTanggal);
+        panelFilter.add(tombolFilter);
+        panelFilter.add(tombolResetFilter);
+        panelFilter.add(tombolEkspor);
+
+        filterPeriode.addActionListener(e ->
+            filterTanggal.setEnabled(!"Semua".equals(
+                filterPeriode.getSelectedItem()
+            ))
+        );
+        tombolFilter.addActionListener(e -> terapkanFilter());
+        tombolResetFilter.addActionListener(e -> {
+            inputPencarian.setText("");
+            filterPeriode.setSelectedItem("Semua");
+            filterTanggal.setValue(new Date());
+            terapkanFilter();
+        });
+        tombolEkspor.addActionListener(e -> eksporCsv());
+
         // ---------- Panel aksi mode pilih ----------
         pilihSemua = new JCheckBox("Pilih Semua");
         pilihSemua.setOpaque(false);
@@ -176,8 +252,12 @@ public class TabelTransaksiPanel extends UITheme.RoundedPanel {
         JPanel panelAtas = new JPanel(new BorderLayout(0, 12));
         panelAtas.setOpaque(false);
         panelAtas.add(barisJudul, BorderLayout.NORTH);
-        panelAtas.add(panelPencarian, BorderLayout.CENTER);
-        panelAtas.add(panelAksi, BorderLayout.SOUTH);
+        JPanel panelKontrolAtas = new JPanel(new BorderLayout(0, 10));
+        panelKontrolAtas.setOpaque(false);
+        panelKontrolAtas.add(panelPencarian, BorderLayout.NORTH);
+        panelKontrolAtas.add(panelFilter, BorderLayout.CENTER);
+        panelKontrolAtas.add(panelAksi, BorderLayout.SOUTH);
+        panelAtas.add(panelKontrolAtas, BorderLayout.CENTER);
 
         // ---------- Tabel ----------
         String[] kolom = {
@@ -328,11 +408,13 @@ public class TabelTransaksiPanel extends UITheme.RoundedPanel {
         );
 
         // ---------- Aksi pencarian ----------
-        tombolCari.addActionListener(e -> cariData());
-        inputPencarian.addActionListener(e -> cariData());
+        tombolCari.addActionListener(e -> terapkanFilter());
+        inputPencarian.addActionListener(e -> terapkanFilter());
 
         tombolReset.addActionListener(e -> {
             inputPencarian.setText("");
+            filterPeriode.setSelectedItem("Semua");
+            filterTanggal.setValue(new Date());
             refreshTable();
         });
 
@@ -350,11 +432,7 @@ public class TabelTransaksiPanel extends UITheme.RoundedPanel {
     }
 
     public void refreshTable() {
-        if (inputPencarian.getText().trim().isEmpty()) {
-            tampilkanData(manajer.getSemuaTransaksi());
-        } else {
-            cariData();
-        }
+        tampilkanData(ambilDataTerfilter());
     }
 
     // ===================== MODE PILIH =====================
@@ -441,6 +519,171 @@ public class TabelTransaksiPanel extends UITheme.RoundedPanel {
         return LocalDate.MIN;
     }
 
+    private LocalDate getTanggalAcuan() {
+        Date tanggal = (Date) filterTanggal.getValue();
+        return tanggal.toInstant()
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate();
+    }
+
+    private boolean cocokPeriode(LocalDate tanggal) {
+        String periode = String.valueOf(filterPeriode.getSelectedItem());
+        if ("Semua".equals(periode)) {
+            return true;
+        }
+        if (tanggal == null || tanggal.equals(LocalDate.MIN)) {
+            return false;
+        }
+
+        LocalDate acuan = getTanggalAcuan();
+        LocalDate awal;
+        LocalDate akhir;
+
+        if ("Hari".equals(periode)) {
+            awal = acuan;
+            akhir = acuan;
+        } else if ("Minggu".equals(periode)) {
+            awal = acuan.with(DayOfWeek.MONDAY);
+            akhir = awal.plusDays(6);
+        } else if ("Bulan".equals(periode)) {
+            awal = acuan.withDayOfMonth(1);
+            akhir = acuan.withDayOfMonth(acuan.lengthOfMonth());
+        } else {
+            awal = acuan.withDayOfYear(1);
+            akhir = acuan.withDayOfYear(acuan.lengthOfYear());
+        }
+
+        return !tanggal.isBefore(awal) && !tanggal.isAfter(akhir);
+    }
+
+    private List<Transaksi> ambilDataTerfilter() {
+        String kataKunci = inputPencarian.getText()
+            .trim()
+            .toLowerCase();
+        List<Transaksi> hasil = new ArrayList<>();
+
+        for (Transaksi transaksi : manajer.getSemuaTransaksi()) {
+            LocalDate tanggal = parseTanggal(transaksi);
+            if (!cocokPeriode(tanggal)) {
+                continue;
+            }
+
+            String data = (
+                transaksi.getId() + " "
+                + transaksi.getTanggal() + " "
+                + transaksi.getTipeTransaksi() + " "
+                + transaksi.getKategori() + " "
+                + transaksi.getCatatan()
+            ).toLowerCase();
+
+            if (kataKunci.isEmpty() || data.contains(kataKunci)) {
+                hasil.add(transaksi);
+            }
+        }
+
+        return hasil;
+    }
+
+    private void terapkanFilter() {
+        tampilkanData(ambilDataTerfilter());
+    }
+
+    private void eksporCsv() {
+        List<Transaksi> data = ambilDataTerfilter();
+        tampilkanData(data);
+
+        if (data.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Tidak ada transaksi pada filter yang dipilih.",
+                "Data Kosong",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        JFileChooser pemilihFile = new JFileChooser();
+        pemilihFile.setDialogTitle("Simpan Riwayat sebagai CSV");
+        pemilihFile.setSelectedFile(new File("riwayat_transaksi.csv"));
+
+        if (pemilihFile.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File file = pemilihFile.getSelectedFile();
+        if (!file.getName().toLowerCase().endsWith(".csv")) {
+            file = new File(file.getParentFile(), file.getName() + ".csv");
+        }
+
+        if (file.exists()) {
+            int jawab = JOptionPane.showConfirmDialog(
+                this,
+                "File sudah ada. Timpa file tersebut?",
+                "Konfirmasi Simpan",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+            );
+            if (jawab != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+
+        try (BufferedWriter writer = Files.newBufferedWriter(
+            file.toPath(), StandardCharsets.UTF_8
+        )) {
+            writer.write("\uFEFF");
+            tulisBarisCsv(writer, "ID", "Tanggal", "Jenis", "Kategori",
+                "Nominal", "Catatan");
+
+            for (Transaksi transaksi : data) {
+                tulisBarisCsv(
+                    writer,
+                    transaksi.getId(),
+                    String.valueOf(transaksi.getTanggal()),
+                    transaksi.getTipeTransaksi(),
+                    transaksi.getKategori(),
+                    Double.toString(transaksi.getNominal()),
+                    transaksi.getCatatan()
+                );
+            }
+
+            JOptionPane.showMessageDialog(
+                this,
+                data.size() + " transaksi berhasil diekspor ke:\n"
+                    + file.getAbsolutePath(),
+                "Ekspor Berhasil",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Gagal mengekspor CSV: " + ex.getMessage(),
+                "Kesalahan",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void tulisBarisCsv(BufferedWriter writer, String... nilai)
+        throws IOException {
+        for (int i = 0; i < nilai.length; i++) {
+            if (i > 0) {
+                writer.write(',');
+            }
+            writer.write(escapeCsv(nilai[i]));
+        }
+        writer.newLine();
+    }
+
+    private String escapeCsv(String nilai) {
+        String teks = nilai == null ? "" : nilai;
+        if (teks.contains(",") || teks.contains("\"")
+            || teks.contains("\n") || teks.contains("\r")) {
+            return "\"" + teks.replace("\"", "\"\"") + "\"";
+        }
+        return teks;
+    }
+
     private void ubahBarisTerpilih() {
         int baris = tabelTransaksi.getSelectedRow();
 
@@ -505,7 +748,7 @@ public class TabelTransaksiPanel extends UITheme.RoundedPanel {
             labelKosong.setText(
                 total == 0
                     ? "Belum ada transaksi"
-                    : "Tidak ada transaksi yang cocok dengan pencarian"
+                    : "Tidak ada transaksi yang cocok dengan filter"
             );
 
             layoutKonten.show(panelKonten, "kosong");
@@ -515,27 +758,7 @@ public class TabelTransaksiPanel extends UITheme.RoundedPanel {
     }
 
     private void cariData() {
-        String kataKunci = inputPencarian.getText()
-            .trim()
-            .toLowerCase();
-
-        List<Transaksi> hasil = new ArrayList<>();
-
-        for (Transaksi transaksi : manajer.getSemuaTransaksi()) {
-            String data = (
-                transaksi.getId() + " "
-                + transaksi.getTanggal() + " "
-                + transaksi.getTipeTransaksi() + " "
-                + transaksi.getKategori() + " "
-                + transaksi.getCatatan()
-            ).toLowerCase();
-
-            if (data.contains(kataKunci)) {
-                hasil.add(transaksi);
-            }
-        }
-
-        tampilkanData(hasil);
+        terapkanFilter();
     }
 
     // ===================== HAPUS TRANSAKSI =====================

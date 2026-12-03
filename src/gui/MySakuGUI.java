@@ -37,6 +37,7 @@ public class MySakuGUI extends JFrame {
     private static final String HALAMAN_RIWAYAT = "riwayat";
     private static final String HALAMAN_SAMPAH = "sampah";
     private static final String HALAMAN_TABUNGAN = "tabungan";
+    private static final String HALAMAN_PROFIL = "profil";
 
     private static final int LEBAR_SIDEBAR = 250;
 
@@ -50,6 +51,7 @@ public class MySakuGUI extends JFrame {
     private RingkasanPanel ringkasanPanel;
     private PanelInfoTransaksi infoPanel;
     private TabunganPanel tabunganPanel;
+    private ProfilPanel profilPanel;
 
     private CardLayout cardLayout;
     private JPanel areaHalaman;
@@ -82,6 +84,7 @@ public class MySakuGUI extends JFrame {
 
         // Panel khusus target tabungan
         tabunganPanel = new TabunganPanel(manajer);
+        profilPanel = new ProfilPanel();
 
         // Setelah transaksi disimpan, diubah, atau dihapus,
         // perbarui tabel, ringkasan, dan panel informasi
@@ -153,6 +156,11 @@ public class MySakuGUI extends JFrame {
             buatHalamanTabungan(),
             HALAMAN_TABUNGAN
         );
+
+        areaHalaman.add(
+    profilPanel,
+    HALAMAN_PROFIL
+);
 
         kanan.add(areaHalaman, BorderLayout.CENTER);
 
@@ -425,6 +433,14 @@ public class MySakuGUI extends JFrame {
 
                 tabunganPanel.refreshData();
                 break;
+            
+                case HALAMAN_PROFIL:
+    labelJudul.setText("Profil");
+
+    labelSubjudul.setText(
+        "Kelola informasi pribadi dan preferensi aplikasi"
+    );
+    break;
 
             case HALAMAN_DASHBOARD:
             default:
@@ -573,6 +589,14 @@ public class MySakuGUI extends JFrame {
             "Tabungan",
             UITheme.IconType.BALANCE,
             HALAMAN_TABUNGAN
+        );
+
+        // Menu Profil
+        tambahNav(
+            sidebar,
+            "Profil",
+             UITheme.IconType.USER,
+            HALAMAN_PROFIL
         );
 
         sidebar.add(Box.createVerticalGlue());

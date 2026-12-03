@@ -1345,7 +1345,7 @@ public void setBulan(YearMonth bulan) {
     // ===================== IKON VEKTOR =====================
     public enum IconType {
         DASHBOARD, ADD, HISTORY, BUDGET, INCOME, EXPENSE, BALANCE, SEARCH,
-        CALENDAR, CHART, PIE, TAG, TRASH
+        CALENDAR, CHART, PIE, TAG, TRASH, USER
     }
 
     /**
@@ -1540,6 +1540,26 @@ public void setBulan(YearMonth bulan) {
         (int) (s * 0.58), (int) (s * 0.42),
         (int) (s * 0.58), (int) (s * 0.73)
     );
+    break;
+}
+case USER: {
+    // Kepala
+    g2.drawOval(
+        (int) (s * 0.38),
+        (int) (s * 0.16),
+        (int) (s * 0.24),
+        (int) (s * 0.24)
+    );
+        // Bahu dan badan
+    g2.draw(new Arc2D.Double(
+        s * 0.20,
+        s * 0.43,
+        s * 0.60,
+        s * 0.48,
+        0,
+        180,
+        Arc2D.OPEN
+    ));
     break;
 }
                 default:

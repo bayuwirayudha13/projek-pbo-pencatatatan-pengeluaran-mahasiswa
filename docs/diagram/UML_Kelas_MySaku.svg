@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1780" viewBox="0 0 1800 1780">
+<rect width="1800" height="1780" fill="#f8fafc"/>
+<style>
+.title{font:700 28px Arial,sans-serif;fill:#172554}.subtitle{font:15px Arial,sans-serif;fill:#475569}
+.box{stroke-width:2}.head{font:700 17px Arial,sans-serif;fill:#172554;text-anchor:middle}.stereo{font:italic 13px Arial,sans-serif;fill:#475569;text-anchor:middle}
+.member{font:14px Consolas,monospace;fill:#1e293b}.rule{stroke-width:1.5}.edge{fill:none;stroke:#334155;stroke-width:2.2}.dashed{stroke-dasharray:7 6}.label{font:14px Arial,sans-serif;fill:#334155;text-anchor:middle}.diamond{fill:#fff;stroke:#334155;stroke-width:2}.solidDiamond{fill:#334155;stroke:#334155;stroke-width:2}
+</style>
+<text x="900" y="38" class="title" text-anchor="middle">UML Class Diagram - MySaku</text>
+<text x="900" y="62" class="subtitle" text-anchor="middle">Struktur kelas inti berdasarkan implementasi program</text>
+
+<path d="M 520 330 V 265 H 275 V 210" class="edge dashed"/>
+<path d="M266 225 L275 210 L284 225 Z" class="diamond"/>
+<text x="390" y="254" class="label">implements</text>
+<path d="M 1480 190 V 255 H 1320 V 330" class="edge"/>
+<path d="M1312 318 L1320 330 L1328 318" fill="none" stroke="#334155" stroke-width="2"/>
+<text x="1450" y="246" class="label">menggunakan</text>
+<path d="M 550 880 V 940 H 250 V 1050" class="edge"/>
+<path d="M550 869 L561 880 L550 891 L539 880 Z" class="diamond"/>
+<text x="365" y="932" class="label">daftar / sampah</text>
+<path d="M 850 880 V 1050" class="edge"/>
+<path d="M850 869 L861 880 L850 891 L839 880 Z" class="diamond"/>
+<text x="910" y="970" class="label">mengelola</text>
+<path d="M 1300 880 V 950 H 1520 V 1050" class="edge"/>
+<path d="M1300 869 L1311 880 L1300 891 L1289 880 Z" class="solidDiamond"/>
+<text x="1410" y="940" class="label">memiliki</text>
+<path d="M 600 1530 V 1510 H 755 V 1495" class="edge"/>
+<path d="M746 1495 L755 1480 L764 1495 Z" class="diamond"/>
+<path d="M 1200 1530 V 1510 H 945 V 1495" class="edge"/>
+<path d="M936 1495 L945 1480 L954 1495 Z" class="diamond"/>
+<text x="670" y="1506" class="label">extends</text>
+<text x="1060" y="1506" class="label">extends</text>
+<rect x="60" y="80" width="430" height="102" rx="8" fill="#ffffff" stroke="#d946ef" class="box"/>
+<path d="M60 128 H490" stroke="#d946ef" class="rule"/>
+<text x="275.0" y="99" class="stereo">&lt;&lt;interface&gt;&gt;</text>
+<text x="275.0" y="120" class="head">PenyimpananData</text>
+<text x="74" y="148" class="member">+simpanKeFile() : void</text>
+<text x="74" y="170" class="member">+muatDariFile() : void</text>
+<rect x="1230" y="80" width="500" height="132" rx="8" fill="#ffffff" stroke="#ef4444" class="box"/>
+<path d="M1230 122 H1730" stroke="#ef4444" class="rule"/>
+<text x="1480.0" y="107" class="head">MySakuGUI</text>
+<text x="1244" y="142" class="member">-ManajerMySaku manajer</text>
+<path d="M1230 171 H1730" stroke="#ef4444" class="rule"/>
+<text x="1244" y="190" class="member">+MySakuGUI(ManajerMySaku manajer)</text>
+<rect x="400" y="330" width="1000" height="550" rx="8" fill="#ffffff" stroke="#8b5cf6" class="box"/>
+<path d="M400 372 H1400" stroke="#8b5cf6" class="rule"/>
+<text x="900.0" y="357" class="head">ManajerMySaku</text>
+<text x="414" y="392" class="member">-ArrayList&lt;Transaksi&gt; daftar</text>
+<text x="414" y="413" class="member">-ArrayList&lt;Transaksi&gt; daftarSampah</text>
+<text x="414" y="434" class="member">-ArrayList&lt;TargetTabungan&gt; daftarTargetTabungan</text>
+<text x="414" y="455" class="member">-PengendaliAnggaran anggaran</text>
+<path d="M400 483 H1400" stroke="#8b5cf6" class="rule"/>
+<text x="414" y="502" class="member">+tambahTransaksi(Transaksi t) : void</text>
+<text x="414" y="523" class="member">+getSemuaTransaksi() : List&lt;Transaksi&gt;</text>
+<text x="414" y="544" class="member">+ubahTransaksi(String id, Transaksi baru) : void</text>
+<text x="414" y="565" class="member">+hapusTransaksi(String id) : void</text>
+<text x="414" y="586" class="member">+cariTransaksi(String kata) : List&lt;Transaksi&gt;</text>
+<text x="414" y="607" class="member">+getSemuaSampah() : List&lt;Transaksi&gt;</text>
+<text x="414" y="628" class="member">+pulihkanTransaksi(String id) : void</text>
+<text x="414" y="649" class="member">+hapusPermanen(String id) : void</text>
+<text x="414" y="670" class="member">+kosongkanSampah() : void</text>
+<text x="414" y="691" class="member">+getSemuaTargetTabungan() : List&lt;TargetTabungan&gt;</text>
+<text x="414" y="712" class="member">+tambahTargetTabungan(TargetTabungan target) : void</text>
+<text x="414" y="733" class="member">+hapusTargetTabungan(String id) : void</text>
+<text x="414" y="754" class="member">+getTotalPemasukan() : double</text>
+<text x="414" y="775" class="member">+getTotalPengeluaran() : double</text>
+<text x="414" y="796" class="member">+getSaldo() : double</text>
+<text x="414" y="817" class="member">+getAnggaran() : PengendaliAnggaran</text>
+<text x="414" y="838" class="member">+simpanKeFile() : void</text>
+<text x="414" y="859" class="member">+muatDariFile() : void</text>
+<rect x="40" y="1050" width="420" height="277" rx="8" fill="#ffffff" stroke="#22c55e" class="box"/>
+<path d="M40 1092 H460" stroke="#22c55e" class="rule"/>
+<text x="250.0" y="1077" class="head">TargetTabungan</text>
+<text x="54" y="1112" class="member">-String id</text>
+<text x="54" y="1133" class="member">-String nama</text>
+<text x="54" y="1154" class="member">-double nominalTarget</text>
+<text x="54" y="1175" class="member">-double nominalTerkumpul</text>
+<text x="54" y="1196" class="member">-LocalDate tanggalTarget</text>
+<path d="M40 1224 H460" stroke="#22c55e" class="rule"/>
+<text x="54" y="1243" class="member">+getSisaTabungan() : double</text>
+<text x="54" y="1264" class="member">+getPersentase() : double</text>
+<text x="54" y="1285" class="member">+isTercapai() : boolean</text>
+<text x="54" y="1306" class="member">+tambahSetoran(double nominal) : void</text>
+<rect x="600" y="1050" width="500" height="430" rx="8" fill="#ffffff" stroke="#06b6d4" class="box"/>
+<path d="M600 1098 H1100" stroke="#06b6d4" class="rule"/>
+<text x="850.0" y="1069" class="stereo">&lt;&lt;abstract&gt;&gt;</text>
+<text x="850.0" y="1090" class="head">Transaksi</text>
+<text x="614" y="1118" class="member">-String id</text>
+<text x="614" y="1139" class="member">-LocalDate tanggal</text>
+<text x="614" y="1160" class="member">-double nominal</text>
+<text x="614" y="1181" class="member">-String kategori</text>
+<text x="614" y="1202" class="member">-String catatan</text>
+<path d="M600 1230 H1100" stroke="#06b6d4" class="rule"/>
+<text x="614" y="1249" class="member">+getId() : String</text>
+<text x="614" y="1270" class="member">+getTanggal() : LocalDate</text>
+<text x="614" y="1291" class="member">+getNominal() : double</text>
+<text x="614" y="1312" class="member">+getKategori() : String</text>
+<text x="614" y="1333" class="member">+getCatatan() : String</text>
+<text x="614" y="1354" class="member">+setTanggal(LocalDate tanggal) : void</text>
+<text x="614" y="1375" class="member">+setNominal(double nominal) : void</text>
+<text x="614" y="1396" class="member">+setKategori(String kategori) : void</text>
+<text x="614" y="1417" class="member">+setCatatan(String catatan) : void</text>
+<text x="614" y="1438" class="member">+hitungDampakSaldo() : double</text>
+<text x="614" y="1459" class="member">+getTipeTransaksi() : String</text>
+<rect x="1280" y="1050" width="480" height="256" rx="8" fill="#ffffff" stroke="#22c55e" class="box"/>
+<path d="M1280 1092 H1760" stroke="#22c55e" class="rule"/>
+<text x="1520.0" y="1077" class="head">PengendaliAnggaran</text>
+<text x="1294" y="1112" class="member">-Map&lt;LocalDate, Double&gt; daftarAnggaran</text>
+<path d="M1280 1140 H1760" stroke="#22c55e" class="rule"/>
+<text x="1294" y="1159" class="member">+getBatasHarian(LocalDate tanggal) : double</text>
+<text x="1294" y="1180" class="member">+setBatasHarian(LocalDate tanggal, double batas) : void</text>
+<text x="1294" y="1201" class="member">+hapusAnggaran(LocalDate tanggal) : void</text>
+<text x="1294" y="1222" class="member">+hitungSisa(LocalDate tanggal, double total) : double</text>
+<text x="1294" y="1243" class="member">+cekStatus(LocalDate tanggal, double total) : String</text>
+<text x="1294" y="1264" class="member">+getSemuaAnggaran() : Map&lt;LocalDate, Double&gt;</text>
+<text x="1294" y="1285" class="member">+hapusSemuaAnggaran() : void</text>
+<rect x="370" y="1530" width="460" height="193" rx="8" fill="#ffffff" stroke="#f97316" class="box"/>
+<path d="M370 1572 H830" stroke="#f97316" class="rule"/>
+<text x="600.0" y="1557" class="head">Pemasukan</text>
+<text x="384" y="1592" class="member">-String sumber</text>
+<path d="M370 1620 H830" stroke="#f97316" class="rule"/>
+<text x="384" y="1639" class="member">+getSumber() : String</text>
+<text x="384" y="1660" class="member">+setSumber(String sumber) : void</text>
+<text x="384" y="1681" class="member">+hitungDampakSaldo() : double</text>
+<text x="384" y="1702" class="member">+getTipeTransaksi() : String</text>
+<rect x="970" y="1530" width="460" height="193" rx="8" fill="#ffffff" stroke="#06b6d4" class="box"/>
+<path d="M970 1572 H1430" stroke="#06b6d4" class="rule"/>
+<text x="1200.0" y="1557" class="head">Pengeluaran</text>
+<text x="984" y="1592" class="member">-String prioritas</text>
+<path d="M970 1620 H1430" stroke="#06b6d4" class="rule"/>
+<text x="984" y="1639" class="member">+getPrioritas() : String</text>
+<text x="984" y="1660" class="member">+setPrioritas(String prioritas) : void</text>
+<text x="984" y="1681" class="member">+hitungDampakSaldo() : double</text>
+<text x="984" y="1702" class="member">+getTipeTransaksi() : String</text>
+</svg>

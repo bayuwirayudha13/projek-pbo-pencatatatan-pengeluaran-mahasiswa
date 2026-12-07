@@ -1,0 +1,107 @@
+classDiagram
+    class MySakuGUI {
+        -ManajerMySaku manajer
+        +MySakuGUI(ManajerMySaku manajer)
+    }
+
+    class PenyimpananData {
+        <<interface>>
+        +simpanKeFile() void
+        +muatDariFile() void
+    }
+
+    class ManajerMySaku {
+        -ArrayList~Transaksi~ daftar
+        -ArrayList~Transaksi~ daftarSampah
+        -ArrayList~TargetTabungan~ daftarTargetTabungan
+        -PengendaliAnggaran anggaran
+        +tambahTransaksi(Transaksi t) void
+        +getSemuaTransaksi() List~Transaksi~
+        +ubahTransaksi(String id, Transaksi baru) void
+        +hapusTransaksi(String id) void
+        +cariTransaksi(String kata) List~Transaksi~
+        +getSemuaSampah() List~Transaksi~
+        +pulihkanTransaksi(String id) void
+        +hapusPermanen(String id) void
+        +kosongkanSampah() void
+        +getSemuaTargetTabungan() List~TargetTabungan~
+        +tambahTargetTabungan(TargetTabungan target) void
+        +hapusTargetTabungan(String id) void
+        +getTotalPemasukan() double
+        +getTotalPengeluaran() double
+        +getSaldo() double
+        +getAnggaran() PengendaliAnggaran
+        +simpanKeFile() void
+        +muatDariFile() void
+    }
+
+    class PengendaliAnggaran {
+        -Map~LocalDate, Double~ daftarAnggaran
+        +getBatasHarian(LocalDate tanggal) double
+        +setBatasHarian(LocalDate tanggal, double batasHarian) void
+        +hapusAnggaran(LocalDate tanggal) void
+        +hitungSisa(LocalDate tanggal, double totalHariIni) double
+        +cekStatus(LocalDate tanggal, double totalHariIni) String
+        +getSemuaAnggaran() Map~LocalDate, Double~
+        +hapusSemuaAnggaran() void
+    }
+
+    class Transaksi {
+        <<abstract>>
+        -String id
+        -LocalDate tanggal
+        -double nominal
+        -String kategori
+        -String catatan
+        +Transaksi(String id, LocalDate tanggal, double nominal, String kategori, String catatan)
+        +getId() String
+        +getTanggal() LocalDate
+        +getNominal() double
+        +getKategori() String
+        +getCatatan() String
+        +setTanggal(LocalDate tanggal) void
+        +setNominal(double nominal) void
+        +setKategori(String kategori) void
+        +setCatatan(String catatan) void
+        +hitungDampakSaldo()* double
+        +getTipeTransaksi()* String
+    }
+
+    class Pemasukan {
+        -String sumber
+        +Pemasukan(String id, LocalDate tanggal, double nominal, String kategori, String catatan, String sumber)
+        +getSumber() String
+        +setSumber(String sumber) void
+        +hitungDampakSaldo() double
+        +getTipeTransaksi() String
+    }
+
+    class Pengeluaran {
+        -String prioritas
+        +Pengeluaran(String id, LocalDate tanggal, double nominal, String kategori, String catatan, String prioritas)
+        +getPrioritas() String
+        +setPrioritas(String prioritas) void
+        +hitungDampakSaldo() double
+        +getTipeTransaksi() String
+    }
+
+    class TargetTabungan {
+        -String id
+        -String nama
+        -double nominalTarget
+        -double nominalTerkumpul
+        -LocalDate tanggalTarget
+        +getSisaTabungan() double
+        +getPersentase() double
+        +isTercapai() boolean
+        +tambahSetoran(double nominal) void
+    }
+
+    PenyimpananData <|.. ManajerMySaku
+    Transaksi <|-- Pemasukan : extends
+    Transaksi <|-- Pengeluaran : extends
+
+    MySakuGUI --> ManajerMySaku : menggunakan
+    ManajerMySaku "1" *-- "1" PengendaliAnggaran : anggaran
+    ManajerMySaku "1" o-- "0..*" Transaksi : daftar dan daftarSampah
+    ManajerMySaku "1" o-- "0..*" TargetTabungan : daftarTargetTabungan

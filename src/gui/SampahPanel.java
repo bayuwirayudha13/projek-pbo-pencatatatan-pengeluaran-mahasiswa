@@ -75,7 +75,7 @@ public class SampahPanel extends UITheme.RoundedPanel {
                 UITheme.ModernButton.OUTLINE);
 
         tombolKosongkan = new UITheme.ModernButton(
-                "Kosongkan Sampah",
+                "Hapus",
                 UITheme.DANGER_DARK,
                 UITheme.ModernButton.SOFT);
 
@@ -286,7 +286,7 @@ public class SampahPanel extends UITheme.RoundedPanel {
         modePilih = !modePilih;
         tombolPilih.setText(modePilih ? "Batal" : "Pilih");
         tombolPilihSemua.setVisible(modePilih);
-        tombolHapus.setVisible(modePilih);
+        tombolHapus.setVisible(!modePilih);
 
         if (modePilih) {
             kolomCheckbox.setMinWidth(45);
